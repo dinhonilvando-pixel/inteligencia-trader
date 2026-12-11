@@ -1,1 +1,135 @@
 
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inteligência Trader</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090e18;color:#e8eef8;font-family:Arial,sans-serif}
+header{padding:22px 18px;background:#111a2b;border-bottom:1px solid #25334b}
+h1{font-size:22px;margin:0;color:#48a8ff}
+header p{color:#8fa3bd;font-size:12px}
+main{padding:16px;max-width:900px;margin:auto}
+.tag{display:inline-block;background:#26364d;color:#8ccaff;padding:7px 10px;border-radius:8px;font-size:11px}
+h2{font-size:17px;margin-top:25px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.card{background:#141e2e;border:1px solid #26354b;border-radius:12px;padding:15px}
+.card small{color:#91a4bd}
+.value{font-size:21px;font-weight:bold;margin:10px 0}
+.muted{color:#91a4bd;font-size:12px}
+.blue{color:#48a8ff}
+.green{color:#38d69b}
+.red{color:#ff7474}
+button{background:#1676d2;color:white;border:0;border-radius:9px;padding:13px;width:100%;font-weight:bold;margin-top:12px}
+input{background:#0b1422;color:white;border:1px solid #344761;border-radius:8px;padding:12px;width:100%;margin-top:7px}
+.result{background:#101b2b;padding:14px;border-radius:10px;margin-top:12px;line-height:1.6;font-size:13px}
+footer{text-align:center;color:#71839c;padding:25px;font-size:11px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>INTELIGÊNCIA TRADER</h1>
+<p>Plataforma independente de inteligência de mercado</p>
+<span class="tag">● MODO DE DESENVOLVIMENTO</span>
+</header>
+
+<main>
+<h2>Visão geral do mercado</h2>
+<div class="grid">
+<div class="card">
+<small>FOREX</small>
+<div class="value blue">EUR/USD</div>
+<div class="muted">Aguardando dados reais</div>
+</div>
+<div class="card">
+<small>CRIPTO</small>
+<div class="value blue">BITCOIN</div>
+<div class="muted">Aguardando dados reais</div>
+</div>
+<div class="card">
+<small>BOLSA BRASIL</small>
+<div class="value blue">IBOV</div>
+<div class="muted">Aguardando dados reais</div>
+</div>
+<div class="card">
+<small>ÍNDICE FUTURO</small>
+<div class="value blue">WIN</div>
+<div class="muted">Aguardando dados reais</div>
+</div>
+<div class="card">
+<small>DÓLAR FUTURO</small>
+<div class="value blue">WDO</div>
+<div class="muted">Aguardando dados reais</div>
+</div>
+<div class="card">
+<small>ETHEREUM</small>
+<div class="value blue">ETH</div>
+<div class="muted">Aguardando dados reais</div>
+</div>
+</div>
+
+<h2>Central de inteligência</h2>
+<div class="card">
+<p class="muted">Área reservada para nosso motor próprio de análise.</p>
+<div class="result" id="analysis">
+Nenhuma análise executada.<br>
+O sistema ainda não está conectado aos dados do mercado.
+</div>
+<button onclick="analisar()">Executar diagnóstico do sistema</button>
+</div>
+
+<h2>Gestão de risco</h2>
+<div class="card">
+<label class="muted">Capital de referência (R$)</label>
+<input id="capital" type="number" placeholder="Ex.: 1000">
+<label class="muted">Risco por operação (%)</label>
+<input id="risco" type="number" value="1" min="0.1" max="2" step="0.1">
+<button onclick="calcular()">Calcular limite de risco</button>
+<div class="result" id="riskResult">Aguardando informações.</div>
+</div>
+
+<h2>Histórico do projeto</h2>
+<div class="card">
+<div class="green">Sistema inicial criado</div>
+<p class="muted">Nenhuma operação real realizada.</p>
+<p class="muted">Nenhuma corretora conectada.</p>
+<p class="muted">Dados demonstrativos ainda não conectados.</p>
+</div>
+</main>
+
+<footer>
+INTELIGÊNCIA TRADER © 2026<br>
+Análise independente. Capital sob controle humano.
+</footer>
+
+<script>
+function analisar(){
+document.getElementById("analysis").innerHTML=
+"<strong class='blue'>DIAGNÓSTICO</strong><br>"+
+"Interface funcionando corretamente.<br>"+
+"Dados de mercado: não conectados.<br>"+
+"Motor de análise: em desenvolvimento.<br>"+
+"<strong class='red'>DECISÃO: NÃO OPERAR.</strong>";
+}
+function calcular(){
+let c=Number(document.getElementById("capital").value);
+let r=Number(document.getElementById("risco").value);
+let out=document.getElementById("riskResult");
+if(!Number.isFinite(c)||!Number.isFinite(r)||c<=0||r<=0||r>2){
+out.innerHTML="Informe um capital positivo e um risco entre 0,1% e 2%.";
+return;
+}
+out.innerHTML="Capital: R$ "+c.toFixed(2)+
+"<br>Risco permitido: "+r+"%"+
+"<br><strong class='green'>Limite de perda: R$ "+
+(c*r/100).toFixed(2)+"</strong>"+
+"<br><span class='muted'>Simulação educativa, não é ordem de operação.</span>";
+}
+</script>
+</body>
+                            </html>
+                            
