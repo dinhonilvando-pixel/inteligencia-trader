@@ -128,6 +128,54 @@ out.innerHTML="Capital: R$ "+c.toFixed(2)+
 "<br><strong class='green'>Limite de perda: R$ "+
 (c*r/100).toFixed(2)+"</strong>"+
 "<br><span class='muted'>Simulação educativa, não é ordem de operação.</span>";
+  
+async function atualizarCripto() {
+  const btc = document.querySelector(
+    ".grid .card:nth-child(2) .value"
+  );
+  const eth = document.querySelector(
+    ".grid .card:nth-child(6) .value"
+  );
+
+  try {
+    const url =
+      "https://data-api.binance.vision/api/v3/ticker/price?symbols=%5B%22BTCUSDT%22,%22ETHUSDT%22%5D";
+
+    const resposta = await fetch(url);
+    if (!resposta.ok) throw new Error("Falha na API");
+
+    const dados = await resposta.json();
+
+    const formatar = valor =>
+      Number(valor).toLocaleString("pt-BR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+    btc.textContent = "$ " +
+      formatar(dados.find(x => x.symbol === "BTCUSDT").price);
+
+    eth.textContent = "$ " +
+      formatar(dados.find(x => x.symbol === "ETHUSDT").price);
+
+    btc.nextElementSibling.textContent =
+      "USDT • Cotação atualizada";
+
+    eth.nextElementSibling.textContent =
+      "USDT • Cotação atualizada";
+
+  } catch (erro) {
+    btc.nextElementSibling.textContent =
+      "Falha ao consultar cotação";
+
+    eth.nextElementSibling.textContent =
+      "Falha ao consultar cotação";
+  }
+}
+
+atualizarCripto();
+setInterval(atualizarCripto, 15000);
+
 }
 </script>
 </body>
