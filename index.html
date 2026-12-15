@@ -211,6 +211,101 @@ async function atualizarCripto() {
 atualizarCripto();
 setInterval(atualizarCripto, 15000);
 
+// ===== RADAR DE BIG PLAYERS =====
+async function atualizarRadarBigPlayers() {
+  const simbolo = "BTCUSDT";
+
+  const mostrar = (id, valor) => {
+    const elemento = document.getElementById(id);
+    if (elemento) elemento.textContent = valor;
+  };
+
+  try {
+    const resultados = await Promise.allSettled([
+      fetch(`https://fapi.binance.com/fapi/v1/aggTrades?symbol=${simbolo}&limit=100`).then(r => {
+        if (!r.ok) throw new Error("Negociações indisponíveis");
+        return r.json();
+      }),
+      fetch(`https://fapi.binance.com/fapi/v1/openInterest?symbol=${simbolo}`).then(r => {
+        if (!r.ok) throw new Error("Open Interest indisponível");
+        return r.json();
+      }),
+      fetch(`https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol=${simbolo}&period=5m&limit=1`).then(r => {
+        if (!r.ok) throw new Error("Proporção indisponível");
+        return r.json();
+      }),
+      fetch(`https://fapi.binance.com/fapi/v1/depth?symbol=${simbolo}&limit=20`).then(r => {
+        if (!r.ok) throw new Error("Livro indisponível");
+        return r.json();
+      })
+    ]);
+
+    // Pressão de compra e venda pelas negociações
+    if (resultados[0].status === "fulfilled") {
+      const trades = resultados[0].value;
+      let compras = 0;
+      let vendas = 0;
+
+      trades.forEach(t => {
+        const valor = Number(t.p) * Number(t.q);
+
+        // Se o comprador foi maker, o vendedor foi agressor.
+        if (t.m) vendas += valor;
+        else compras += valor;
+      });
+
+      const total = compras + vendas;
+
+      if (total > 0) {
+        mostrar("buyPressure", `${(compras / total * 100).toFixed(1)}%`);
+        mostrar("sellPressure", `${(vendas / total * 100).toFixed(1)}%`);
+      }
+    }
+
+    // Contratos em aberto
+    if (resultados[1].status === "fulfilled") {
+      const oi = Number(resultados[1].value.openInterest);
+      mostrar("openInterest", `${oi.toLocaleString("pt-BR", {maximumFractionDigits: 2})} BTC`);
+    }
+
+    // Proporção geral de contas compradas e vendidas
+    if (resultados[2].status === "fulfilled") {
+      const dados = resultados[2].value[0];
+
+      if (dados) {
+        const long = Number(dados.longAccount) * 100;
+        const short = Number(dados.shortAccount) * 100;
+
+        mostrar("bigPlayers", `Long ${long.toFixed(1)}% | Short ${short.toFixed(1)}%`);
+      }
+    }
+
+    // Liquidez visível no livro de ofertas
+    if (resultados[3].status === "fulfilled") {
+      const livro = resultados[3].value;
+
+      const bids = livro.bids.reduce((s, item) => s + Number(item[0]) * Number(item[1]), 0);
+      const asks = livro.asks.reduce((s, item) => s + Number(item[0]) * Number(item[1]), 0);
+
+      mostrar("radarResult",
+        bids > asks
+          ? "Mais liquidez compradora visível"
+          : asks > bids
+          ? "Mais liquidez vendedora visível"
+          : "Liquidez equilibrada"
+      );
+    }
+
+  } catch (erro) {
+    mostrar("radarResult", "Erro ao consultar dados");
+  }
+}
+
+// Atualização inicial e periódica
+atualizarRadarBigPlayers();
+setInterval(atualizarRadarBigPlayers, 30000);
+// ===== FIM DO RADAR =====
+
 }
 </script>
 </body>
