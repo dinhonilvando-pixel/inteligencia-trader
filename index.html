@@ -207,6 +207,29 @@ async function atualizarCripto() {
     eth.nextElementSibling.textContent =
       "USDT • Cotação atualizada";
 
+    // Registrar histórico das leituras
+    const horario = new Date().toLocaleTimeString("pt-BR");
+
+    const compra = document.getElementById("buyPressure")?.textContent || "--";
+    const venda = document.getElementById("sellPressure")?.textContent || "--";
+    const oi = document.getElementById("openInterest")?.textContent || "--";
+
+    historicoRadar.unshift({
+      horario,
+      compra,
+      venda,
+      oi
+    });
+
+    historicoRadar = historicoRadar.slice(0, 10);
+
+    document.getElementById("radarUpdated").textContent = horario;
+
+    document.getElementById("radarHistory").innerHTML =
+      historicoRadar.map(item =>
+        `<p>${item.horario} | Compra: ${item.compra} | Venda: ${item.venda} | OI: ${item.oi}</p>`
+      ).join("");
+    
   } catch (erro) {
     btc.nextElementSibling.textContent =
       "Falha ao consultar cotação";
@@ -219,6 +242,8 @@ async function atualizarCripto() {
 atualizarCripto();
 setInterval(atualizarCripto, 15000);
 
+let historicoRadar = [];
+  
 // ===== RADAR DE BIG PLAYERS =====
 async function atualizarRadarBigPlayers() {
   const simbolo = "BTCUSDT";
