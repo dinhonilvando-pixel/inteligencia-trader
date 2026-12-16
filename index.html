@@ -229,7 +229,7 @@ async function atualizarCripto() {
       historicoRadar.map(item =>
         `<p>${item.horario} | Compra: ${item.compra} | Venda: ${item.venda} | OI: ${item.oi}</p>`
       ).join("");
-    
+ // Registrar histórico das leituras   
   } catch (erro) {
     btc.nextElementSibling.textContent =
       "Falha ao consultar cotação";
