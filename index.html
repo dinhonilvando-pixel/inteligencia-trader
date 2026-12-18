@@ -110,7 +110,7 @@ footer{text-align:center;color:#71839c;padding:25px;font-size:11px}
 <div class="card" style="grid-column:1/-1;">
   <h3>Histórico do Radar</h3>
   <p>Última atualização: <span id="radarUpdated">Aguardando...</span></p>
-  <div id="radarHistory">
+  <div id="radarHistory"><p id="radarSignal">Aguardando análise do fluxo...</p>
     Aguardando novas leituras do mercado...
   </div>
 </div>
@@ -213,7 +213,30 @@ async function atualizarCripto() {
     const compra = document.getElementById("buyPressure")?.textContent || "--";
     const venda = document.getElementById("sellPressure")?.textContent || "--";
     const oi = document.getElementById("openInterest")?.textContent || "--";
+// Detector de mudança rápida no fluxo
+const compraAtual = parseFloat(compra);
+const compraAnterior = historicoRadar.length
+  ? parseFloat(historicoRadar[0].compra)
+  : null;
 
+let mensagem = "Coletando dados para comparação...";
+
+if (compraAnterior !== null && !isNaN(compraAnterior)) {
+  const variacao = compraAtual - compraAnterior;
+
+  if (variacao >= 5) {
+    mensagem = "Atenção: aumento da pressão compradora de " +
+      variacao.toFixed(1) + " pontos.";
+  } else if (variacao <= -5) {
+    mensagem = "Atenção: aumento da pressão vendedora de " +
+      Math.abs(variacao).toFixed(1) + " pontos.";
+  } else {
+    mensagem = "Fluxo sem mudança brusca na última leitura.";
+  }
+}
+
+const sinal = document.getElementById("radarSignal");
+if (sinal) sinal.textContent = mensagem;
     historicoRadar.unshift({
       horario,
       compra,
